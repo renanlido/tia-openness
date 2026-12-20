@@ -1,4 +1,4 @@
-# PLCWare — for Siemens TIA Portal V21
+# PLCWare — for Siemens TIA Portal V16 to V21
 
 [![Download](https://img.shields.io/github/v/release/renanlido/tia-openness?label=download&filter=app-v*&color=2ea44f)](https://github.com/renanlido/tia-openness/releases/latest)
 [![MCP npm](https://img.shields.io/npm/v/%40renanlido%2Ftia-openness-mcp?label=tia%20MCP&color=blue)](https://www.npmjs.com/package/@renanlido/tia-openness-mcp)
@@ -8,7 +8,7 @@
 > **[Start the 30-day trial](https://plcware.io/en/trial?utm_source=github&utm_medium=readme&utm_campaign=hub)**
 > · [plcware.io](https://plcware.io/en?utm_source=github&utm_medium=readme&utm_campaign=hub) has the plans and prices.
 
-PLCWare automates **Siemens TIA Portal V21** through its native **Openness interface**, exposed as a local
+PLCWare automates **Siemens TIA Portal V16, V17, V18, V19, V20 and V21** through its native **Openness interface**, exposed as a local
 **HTTP/JSON API** on the engineering machine. Create devices and networks, generate and import
 SCL/SimaticML, manage blocks/types/tags, and run **compile → download → online** — all behind a
 clean HTTP surface that any application, script, or **AI assistant** can drive.
@@ -28,7 +28,7 @@ Three pieces, split by what runs where:
 
 | Piece | What it is | License | Where |
 |---|---|---|---|
-| **PLCWare app / `serve`** | The **engine** — a Windows app that drives TIA Portal V21 and exposes the HTTP/JSON API. **This product.** | Proprietary (activation license) | [Releases](https://github.com/renanlido/tia-openness/releases) |
+| **PLCWare app / `serve`** | The **engine** — a Windows app that drives TIA Portal V16 to V21 and exposes the HTTP/JSON API. **This product.** | Proprietary (activation license) | [Releases](https://github.com/renanlido/tia-openness/releases) |
 | **`@renanlido/tia-openness-mcp`** | The **bridge** — a thin MCP→HTTP client so AI tools (Claude, Codex, Gemini, Cursor…) can drive the API. | MIT (open) | [npm](https://www.npmjs.com/package/@renanlido/tia-openness-mcp) |
 | **`tia-harness`** | The **client harness** — a Claude Code plugin (skills + subagents) that turns an engineering spec into a verified TIA project. | MIT (open) | [renanlido/tia-harness](https://github.com/renanlido/tia-harness) |
 
@@ -48,10 +48,30 @@ Portal, and it's the licensed product.
 - `TIAOpenness-app-<version>.zip` — portable build; unzip and run `TIAOpenness.exe setup`.
 
 **Prerequisites:** Windows 10/11 (x64), **.NET Framework 4.8** (the installer checks), and
-**TIA Portal V21 + the Openness component** installed (the app loads the Siemens assemblies from
+**TIA Portal V16, V17, V18, V19, V20 or V21 + the Openness component** installed (the app loads the Siemens assemblies from
 your local install — they are **not** redistributed).
 
 See the **[Getting started guide](docs/getting-started.md)** for the full walkthrough.
+
+### Supported TIA Portal versions
+
+One installer serves TIA Portal V16, V17, V18, V19, V20 and V21. The app takes the version of the project you open (or the
+one you ask for) and loads that version's Openness layer; one `serve` runs one version at a time. Each version passed the
+full bench gate on a native installation of that version, with the installer of the release that made it official: build
+the project, compile, download to a real S7-1200 with the owner's approval, go online, upload the station and compare it,
+and check the program over Modbus TCP and S7.
+
+| TIA Portal | Official since | Not available on that version |
+|---|---|---|
+| V21 | every release | — |
+| V20 | 1.9.0 | listing a device's connections (`tia_device_connections`) |
+| V19 | 1.10.0 | as V20, plus renaming a PLC tag, VCI workspaces and SIMATIC SD export and import |
+| V18 | 1.10.0 | as V19, plus CAx export and import. An OPC UA server interface ends the TIA Portal V18 compile. The WinCC Unified tools answer 409 when WinCC Unified engineering is not installed, and were not bench-tested on V18 |
+| V17 | 1.10.0 | as V18, plus cross-references and the WinCC Unified tools (Classic HMIs only). TIA Portal V17 does not switch the OPC UA server on through Openness |
+| V16 | 1.10.0 | as V17, plus the Project Server list and local sessions |
+
+What a version does not offer is refused with HTTP 409 `feature_unsupported_in_version`, naming the version that has it,
+before anything in the project changes.
 
 ---
 
